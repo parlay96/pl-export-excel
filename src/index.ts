@@ -57,7 +57,7 @@ const formatDateToYYYYMMDD = (date: Date): string => {
  */
 const formatData = (datas: IExcelOptions["datas"], headers: IExcelOptions["headers"]): IFormatData => {
   const listen = datas.map((item) => {
-    return headers.map((header) => (header?.key ? item[header?.key] || "" : ""));
+    return headers.map((header) => (header?.key ? item[header.key] ?? "" : ""));
   });
   const h = headers.map((item) => item.title);
 
@@ -558,7 +558,7 @@ export const excelToJson = (options: IExcelToJsonOptions): Promise<{ originalLis
             const cvt = list.map((items) => {
               const obj: any = {};
               keys.forEach((key, index) => {
-                obj[key] = items[index] || "";
+                obj[key] = items[index] ?? "";
               });
               return obj;
             });

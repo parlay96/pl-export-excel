@@ -1,0 +1,37 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Numeric zero round trip</title>
+<!-- Run npm run build, then open this file in a browser. -->
+<pre id="result">Running…</pre>
+<script>
+  let file;
+  window.saveAs = (blob, name) => {
+    file = new File([blob], name);
+  };
+</script>
+<script src="../dist/xlsx_style.min.js"></script>
+<script src="../dist/index.full.min.js"></script>
+<script>
+  async function checkZeros() {
+    const xlsxStyleResourceUrl = "../dist/xlsx_style.min.js";
+    const keys = ["stock", "price", "missing"];
+    await PlExportExcel.exportJsonToExcel({
+      headers: keys.map(key => ({ key, title: key })),
+      datas: [{ stock: 0, price: 1.5 }, { stock: 3, price: 0, missing: null }],
+      xlsxStyleResourceUrl
+    });
+
+    const { originalList, formatList } = await PlExportExcel.excelToJson({
+      file, keys, startRow: 1, xlsxStyleResourceUrl
+    });
+    if (originalList[1][0] !== 0 || originalList[2][1] !== 0) throw new Error("Export lost a numeric zero");
+    if (formatList[0].stock !== 0 || formatList[1].price !== 0) throw new Error("Import lost a numeric zero");
+    if (formatList.some(row => row.missing !== "")) throw new Error("Expected blank cells");
+  }
+
+  const result = document.getElementById("result");
+  checkZeros().then(() => { result.textContent = "PASS"; }).catch(error => {
+    result.textContent = "FAIL: " + error.message;
+    throw error;
+  });
+</script>
